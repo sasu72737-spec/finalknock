@@ -95,6 +95,9 @@ const pool = mysql.createPool({
   user: dbUser,
   password: dbPassword,
   database: dbName,
+  // MySQL 8+ password login over a non-TLS connection needs the server's
+  // public key. Only fetch it on Railway's private (encrypted) network.
+  allowPublicKeyRetrieval: dbHost.endsWith(".railway.internal"),
   connectionLimit: poolLimit,
   waitForConnections: true,
   queueLimit: 50,
