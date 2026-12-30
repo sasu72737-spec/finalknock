@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["react", "react-dom", "vite/client"]
+  },
+  "include": ["client/src/**/*", "server/src/actions.ts", "server/src/schema.ts", "server/src/sdk.ts"]
+}

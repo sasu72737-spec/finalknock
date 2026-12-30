@@ -1,0 +1,345 @@
+/* Fonts (Newsreader for letters + Space Grotesk for numbers) load via
+   preconnect + stylesheet links in client/index.html so they fetch in
+   parallel with the app bundle instead of chaining behind this CSS. */
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px; --text-xs--line-height: 16px;
+  --text-sm: 14px; --text-sm--line-height: 20px;
+  --text-base: 16px; --text-base--line-height: 24px;
+  --text-lg: 18px; --text-lg--line-height: 28px;
+  --text-xl: 20px; --text-xl--line-height: 28px;
+  --text-2xl: 24px; --text-2xl--line-height: 32px;
+  --text-3xl: 30px; --text-3xl--line-height: 36px;
+  --text-4xl: 36px; --text-4xl--line-height: 40px;
+  --text-5xl: 48px; --text-5xl--line-height: 52px;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-numbers: "Space Grotesk", "Newsreader", Georgia, sans-serif;
+}
+
+/* Logo theme (2026-12-21): colours sampled from the Nalla Neram logo —
+   deep maroon/burgundy lettering and backdrop, orange-gold crown,
+   Kathakali green, cream. The light colour still dominates: cream
+   #FDF6E9 background everywhere, maroon #660F1E for the navbar, bars,
+   headings and buttons, gold #D99A2B accents — regardless of the
+   viewer's system dark-mode setting. Only the navbar, bars and the
+   slot roller panel are dark maroon, as accents. The logo's maroon
+   lettering sits on a cream plaque inside the maroon navbar so it
+   stays readable. */
+:root {
+  color-scheme: light only;
+  --maroon: #660f1e;
+  --maroon-deep: #42060f;
+  --maroon-bright: #8c1d2f;
+  --gold: #d99a2b;
+  --gold-light: #f6dc9a;
+  --gold-deep: #8f5c08;
+  --cream: #fdf6e9;
+  --offwhite: #fdf6e9;
+  --bg: #fdf6e9;
+  --surface: #fffdf7;
+  --surface-alt: #f7ecd4;
+  --text: #2e1710;
+  --dim: #74584a;
+  --border: #e0c69c;
+  --accent: #660f1e;
+  --accent-soft: #d8a7a0;
+  --on-accent: #fdf6e9;
+  --saffron: #e08a00;
+  --kathakali: #5c8a1e;
+  --danger: #b42318;
+  --success: #3f6d1a;
+  --radius: 10px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+html {
+  background: var(--offwhite);
+  scrollbar-width: thin;
+  scrollbar-color: var(--maroon) var(--surface-alt);
+}
+html::-webkit-scrollbar { width: 8px; }
+html::-webkit-scrollbar-track { background: var(--surface-alt); }
+html::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--maroon-bright), var(--maroon) 55%, var(--maroon-deep));
+  border-radius: 999px;
+}
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  /* Mobile/desktop polish: no sideways page scroll on phones (clip, not
+     hidden, so the sticky navbar keeps working), no grey tap flash,
+     crisper text rendering. */
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+/* Newsreader (2026-12-22, user choice) is the site font for all
+   letters — headings, body and UI — with optical sizing so large
+   headings get the display cut and small text stays readable. */
+.font-display { font-family: var(--font-display); font-weight: 700; font-optical-sizing: auto; letter-spacing: 0.005em; }
+body { font-optical-sizing: auto; }
+
+/* Numbers get their own face: Space Grotesk (user choice 2026-12-22),
+   tabular + lining, so digits
+   align in tables, leading zeros (007, 048) stay clear, and the countdown
+   never jitters. Letters are Newsreader throughout. */
+.font-numbers {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.main-bar {
+  background: linear-gradient(90deg, var(--maroon-deep), var(--maroon) 45%, var(--maroon-bright));
+  color: var(--cream);
+}
+::selection { background: var(--gold); color: var(--maroon-deep); }
+
+/* Site tagline — Newsreader italic */
+.tagline { font-family: var(--font-display); font-style: italic; font-optical-sizing: auto; }
+
+.brand-gradient {
+  background: linear-gradient(160deg, var(--maroon-bright), var(--maroon) 55%, var(--maroon-deep));
+  color: var(--cream);
+}
+
+.updated-banner {
+  background: color-mix(in srgb, var(--gold) 18%, var(--surface));
+  border-left: 4px solid var(--gold);
+}
+.result-box { background: var(--surface-alt); border: 1px dashed var(--border); }
+.arch-pattern {
+  background-image:
+    radial-gradient(circle at 50% 115%, transparent 62%, color-mix(in srgb, var(--gold) 35%, transparent) 62.5%, transparent 64%),
+    radial-gradient(circle at 50% 115%, transparent 76%, color-mix(in srgb, var(--accent-soft) 35%, transparent) 76.5%, transparent 78%);
+}
+.hero-bg { background-color: var(--bg); }
+
+/* ---- Slot-machine result roller (logo maroon + gold) ---- */
+.roller-panel {
+  background: linear-gradient(180deg, #8c1d2f, #660f1e 30%, #42060f);
+  border: 3px solid var(--gold);
+  box-shadow: 0 14px 34px rgba(102,15,30,.35), inset 0 0 0 2px rgba(217,154,43,.35), inset 0 10px 24px rgba(0,0,0,.45);
+}
+.roller-lights {
+  background-image: radial-gradient(circle, #f6dc9a 0 3px, rgba(217,154,43,.0) 4px);
+  background-size: 26px 10px;
+  background-repeat: repeat-x;
+  background-position: center;
+  height: 10px;
+  filter: drop-shadow(0 0 4px rgba(246,220,154,.9));
+}
+.reel {
+  background: linear-gradient(180deg, #2a0309 0%, #660f1e 18%, #9c2438 42%, #a92c40 50%, #9c2438 58%, #660f1e 82%, #2a0309 100%);
+  box-shadow: inset 0 14px 18px rgba(0,0,0,.55), inset 0 -14px 18px rgba(0,0,0,.55);
+}
+.reel + .reel { border-left: 2px solid rgba(217,154,43,.55); }
+.reel-digit {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+  color: #e9c96f;
+  text-shadow: 0 2px 0 #8a6a1f, 0 4px 10px rgba(0,0,0,.6);
+}
+.reel-neighbour { opacity: .38; filter: blur(1px); }
+@keyframes reel-spin {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+.reel-strip { animation: reel-spin .38s linear infinite; filter: blur(.6px); }
+@keyframes reel-land {
+  0% { transform: translateY(-14%); }
+  55% { transform: translateY(4%); }
+  100% { transform: translateY(0); }
+}
+.reel-landed { animation: reel-land .45s cubic-bezier(.2,.9,.3,1.25) both; }
+
+@keyframes flame-flicker { 0%,100%{transform:scaleY(1);opacity:1} 50%{transform:scaleY(1.12);opacity:.85} }
+.flame { transform-origin: 50% 100%; animation: flame-flicker 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-strip, .reel-landed, .flame { animation: none; }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+}
+
+/* ---- Golden popper burst on site opening ---- */
+.confetti-piece {
+  position: absolute;
+  bottom: 6%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: confetti-pop;
+  animation-timing-function: cubic-bezier(.17,.67,.35,1);
+  animation-fill-mode: forwards;
+}
+@keyframes confetti-pop {
+  0% { transform: translate(0, 0) rotate(0deg) scale(.5); opacity: 1; }
+  38% {
+    transform: translate(calc(var(--dx) * .72), var(--peak)) rotate(calc(var(--rot) * .55)) scale(1);
+    opacity: 1;
+  }
+  78% { opacity: 1; }
+  100% {
+    transform: translate(var(--dx), 14vh) rotate(var(--rot)) scale(.92);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece { animation: none; opacity: 0; }
+}
+
+/* ---- Daily chart printing: only the print sheet goes to paper ---- */
+@media print {
+  body * { visibility: hidden; }
+  .print-sheet, .print-sheet * { visibility: visible; }
+  .print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    background: #fff;
+  }
+  .no-print { display: none !important; }
+  @page { margin: 12mm; }
+}
+
+/* ---- Result-chart sizing for the Nalla Neram daily chart. On phones,
+   the timing columns swipe horizontally while the date column stays pinned. ---- */
+.result-chart-wrap {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.result-chart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: var(--surface-alt);
+  color: var(--dim);
+  border-bottom: 2px solid var(--gold);
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.625rem 0.75rem;
+}
+.result-chart-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.result-chart-scroll::-webkit-scrollbar { display: none; }
+.chart-swipe-hint {
+  display: none;
+  flex: none;
+  color: var(--dim);
+  font-size: 0.625rem;
+  letter-spacing: normal;
+}
+.result-chart {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+}
+.result-chart thead th {
+  padding: 0.75rem 0.5rem;
+  border-left: 1px solid var(--border);
+  background: color-mix(in srgb, var(--gold) 20%, var(--surface));
+  color: var(--danger);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  overflow-wrap: anywhere;
+}
+.result-chart thead th:first-child {
+  border-left: none;
+  background: var(--maroon);
+  color: var(--offwhite);
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+.result-chart tbody th,
+.result-chart tbody td {
+  height: 3.5rem;
+  padding: 0.5rem;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+.result-chart tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+.result-chart tbody td { border-left: 1px solid var(--border); }
+.chart-number {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .result-chart-heading { font-size: 0.875rem; }
+  .result-chart thead th { font-size: 1rem; padding: 0.875rem 0.75rem; }
+  .result-chart tbody th,
+  .result-chart tbody td { padding: 0.625rem 0.75rem; }
+  .chart-number { font-size: 1.25rem; }
+}
+@media (max-width: 639px) {
+  .result-chart-heading { justify-content: space-between; letter-spacing: 0.1em; }
+  .chart-swipe-hint { display: inline; }
+}
+
+/* ---- Year chart (Result Chart & Guides) mobile scrolling ----
+   The DATE column stays pinned while months swipe sideways; momentum
+   scrolling, no page rubber-banding, and a slim gold scrollbar. */
+.year-chart-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) var(--surface-alt);
+}
+.year-chart-scroll::-webkit-scrollbar { height: 6px; }
+.year-chart-scroll::-webkit-scrollbar-track { background: var(--surface-alt); }
+.year-chart-scroll::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+/* Pinned DATE column casts a soft edge over the months sliding under it */
+.year-chart-date-col { box-shadow: 6px 0 8px -4px rgba(102, 15, 30, 0.35); }
+
+/* Menu / floating-button entrance */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.menu-in { animation: menu-in .25s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-in { animation: none; }
+}
+
+/* Anchor jumps land below the sticky navbar, not underneath it */
+[id] { scroll-margin-top: 6rem; }
+@media (min-width: 1024px) {
+  [id] { scroll-margin-top: 9.75rem; }
+}
