@@ -6,7 +6,7 @@ import { api, type ApiResponse } from "./api";
 import kathakaliArt from "./assets/kathakali.webp";
 import logoFull from "./assets/logo.webp";
 import logoIcon from "./assets/logo-icon.webp";
-import { DailyChartAdmin, DailyChartSection, DAILY_SLOTS } from "./DailyChart";
+import { DailyChartSection, DAILY_SLOTS } from "./DailyChart";
 import { YearChartAdmin } from "./YearChartAdmin";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -1493,7 +1493,7 @@ function MonthlyChartSection({
         Daily {siteName} Lottery Chart
       </h1>
       <p className="mt-2 text-[15px] text-[var(--text)]">
-        Day-by-day 3-digit numbers for the six daily result timings —{" "}
+        Day-by-day six-digit values from the Nalla Neram result chart for the six daily timings —{" "}
         <strong>11:00 AM</strong>, <strong>1:10 PM</strong>, <strong>2:10 PM</strong>, <strong>5:10 PM</strong>, <strong>6:10 PM</strong> and <strong>8:10 PM</strong> —
         for this month and every previous month.
       </p>
@@ -3691,10 +3691,10 @@ function AdminPanel({
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
               <h3 className="font-display text-xl text-[var(--text)]">Daily Chart</h3>
               <p className="mt-2 text-sm text-[var(--dim)]">
-                Add, edit, or delete the 3-digit numbers for 11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM, and 8:10 PM by date.
+                The daily chart uses the same six-digit timing values as the Nalla Neram result chart. Manage those shared values here.
               </p>
               <button type="button" className={`${ghostBtn} mt-4`} onClick={() => setTab("daily-chart")}>
-                Manage daily chart
+                Manage daily chart values
               </button>
             </div>
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
@@ -3953,7 +3953,14 @@ function AdminPanel({
       )}
 
       {tab === "daily-chart" && dash && (
-        <DailyChartAdmin token={token} defaultDate={dash.todayDate} notify={notify} onSaved={refreshAll} />
+        <YearChartAdmin
+          token={token}
+          siteName={dash.settings.siteName}
+          defaultDate={dash.todayDate}
+          notify={notify}
+          onSaved={refreshAll}
+          chartOnly="nalla_neram"
+        />
       )}
 
       {tab === "year-charts" && dash && (
@@ -5589,7 +5596,7 @@ export function App() {
       {page === "chart" && (
         <Seo
           title={`Daily ${siteName} Lottery Chart — KL ${siteName} 11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM & 8:10 PM Numbers`}
-          description={`Daily ${siteName} (nallaneram) lottery chart — date-wise 3-digit numbers for 11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM and 8:10 PM for every month and year, with search by date, print and CSV/PDF download.`}
+          description={`Daily ${siteName} (nallaneram) lottery chart — date-wise six-digit result values for 11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM and 8:10 PM for every month and year, matching the Nalla Neram result chart.`}
           keywords={`${BRAND_KEYWORDS}, ${siteName} daily chart, daily lottery chart, 11:00 AM result, 1:10 PM result, 2:10 PM result, 5:10 PM result, 6:10 PM result, 8:10 PM result, date wise chart`}
           path="/daily-chart/"
           jsonLd={{ "@context": "https://schema.org", "@type": "CollectionPage", name: `Daily ${siteName} Lottery Chart`, inLanguage: "en-IN" }}

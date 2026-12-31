@@ -227,6 +227,76 @@ function yearTimings(row: YearChartEntryRow) {
     number: row[YEAR_SLOT_COLUMNS[i]!] ?? (i === 0 ? row.number : null),
   }));
 }
+
+type NallaNeramChartRow = {
+  id: number;
+  entryDate: string;
+  number: string;
+  timings: ReturnType<typeof yearTimings>;
+  isSample: boolean;
+  resultId: number | null;
+  drawName: string;
+  drawCode: string | null;
+  updatedAt: string;
+};
+
+function nallaNeramChartByDate(
+  entries: YearChartEntryRow[],
+  results: ResultRow[],
+  year?: number,
+): Map<string, NallaNeramChartRow> {
+  const byDate = new Map<string, NallaNeramChartRow>();
+  for (const entry of entries) {
+    if (
+      entry.chart !== "nalla_neram" ||
+      entry.isPublished !== 1 ||
+      (year !== undefined && Number(entry.entryDate.slice(0, 4)) !== year)
+    ) continue;
+    byDate.set(entry.entryDate, {
+      id: entry.id,
+      entryDate: entry.entryDate,
+      number: entry.number,
+      timings: yearTimings(entry),
+      isSample: entry.isSample === 1,
+      resultId: null,
+      drawName: "",
+      drawCode: null,
+      updatedAt: entry.updatedAt.toISOString(),
+    });
+  }
+  for (const result of results) {
+    if (
+      !isVisible(result) ||
+      (year !== undefined && Number(result.resultDate.slice(0, 4)) !== year)
+    ) continue;
+    const existing = byDate.get(result.resultDate);
+    if (result.isSample === 1 && existing) continue;
+    const timings = existing
+      ? existing.timings.map((timing) => ({ ...timing }))
+      : RESULT_TIMES.map((slot) => ({
+          slot,
+          label: rollerSlotLabel(slot),
+          number: null as string | null,
+        }));
+    const slot = (RESULT_TIMES as readonly string[]).includes(result.drawTime ?? "")
+      ? result.drawTime!
+      : "11:00";
+    timings[RESULT_TIMES.indexOf(slot as RollerSlot)]!.number = result.number;
+    byDate.set(result.resultDate, {
+      id: result.id,
+      entryDate: result.resultDate,
+      number: timings[0]!.number ?? result.number,
+      timings,
+      isSample: existing && result.isSample !== 1 ? false : result.isSample === 1,
+      resultId: result.id,
+      drawName: result.drawName,
+      drawCode: result.drawCode,
+      updatedAt: result.updatedAt.toISOString(),
+    });
+  }
+  return byDate;
+}
+
 function toYearChartEntry(row: YearChartEntryRow): YearChartEntryOut {
   return {
     id: row.id,
@@ -1555,13 +1625,13 @@ export const Actions = {
     async handler(ctx, args) {
       const s = await getSettings(ctx);
       const db = ctx.db<typeof schema>();
-      const entries = (await db.select().from(schema.yearChartEntries)).filter(
+      const allEntries = await db.select().from(schema.yearChartEntries);
+      const entries = allEntries.filter(
         (r) => r.isPublished === 1 && Number(r.entryDate.slice(0, 4)) === args.year,
       );
       const rows = await db.select().from(schema.results).orderBy(desc(schema.results.resultDate));
       const visible = rows.filter((r) => isVisible(r));
       const currentYear = Number(dateInTimezone(s.timezone).slice(0, 4));
-      const allEntries = await db.select().from(schema.yearChartEntries);
       const years = [
         ...new Set([
           currentYear,
@@ -1569,28 +1639,7 @@ export const Actions = {
           ...allEntries.map((r) => Number(r.entryDate.slice(0, 4))),
         ]),
       ].sort((a, b) => b - a);
-      const nallaByDate = new Map<string, { entryDate: string; number: string; timings: ReturnType<typeof yearTimings>; isSample: boolean; resultId: number | null; drawName: string; drawCode: string | null }>();
-      for (const e of entries.filter((r) => r.chart === "nalla_neram")) {
-        nallaByDate.set(e.entryDate, {
-          entryDate: e.entryDate, number: e.number, timings: yearTimings(e), isSample: e.isSample === 1,
-          resultId: null, drawName: "", drawCode: null,
-        });
-      }
-      /* Real (non-dummy) published results always win and link out;
-         dummy results only fill dates the chart has no entry for. */
-      for (const r of visible.filter((r) => Number(r.resultDate.slice(0, 4)) === args.year)) {
-        const existing = nallaByDate.get(r.resultDate);
-        if (r.isSample === 1 && existing) continue;
-        const timings = existing ? existing.timings.map((t) => ({ ...t })) :
-          RESULT_TIMES.map((slot) => ({ slot, label: rollerSlotLabel(slot), number: null as string | null }));
-        const slot = (RESULT_TIMES as readonly string[]).includes(r.drawTime ?? "") ? r.drawTime! : "11:00";
-        timings[RESULT_TIMES.indexOf(slot as RollerSlot)]!.number = r.number;
-        nallaByDate.set(r.resultDate, {
-          entryDate: r.resultDate, number: timings[0]!.number ?? r.number, timings,
-          isSample: existing && r.isSample !== 1 ? false : r.isSample === 1,
-          resultId: r.id, drawName: r.drawName, drawCode: r.drawCode,
-        });
-      }
+      const nallaByDate = nallaNeramChartByDate(allEntries, rows, args.year);
       return {
         year: args.year,
         years,
@@ -2197,7 +2246,7 @@ export const Actions = {
   }),
 
   getDailyChart: defineAction({
-    description: "Returns the published daily chart numbers (11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM, 8:10 PM) for one month, plus the years that have published chart entries.",
+    description: "Returns the Nalla Neram result-chart's published six-digit timing values for the daily chart (11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM, 8:10 PM), plus the years with published entries.",
     request: z.object({
       year: z.number().int().min(2000).max(2100),
       month: z.number().int().min(1).max(12),
@@ -2211,21 +2260,34 @@ export const Actions = {
     async handler(ctx, args) {
       const s = await getSettings(ctx);
       const db = ctx.db<typeof schema>();
-      const rows = await db
-        .select()
-        .from(schema.dailyChartEntries)
-        .orderBy(schema.dailyChartEntries.entryDate);
-      const published = rows.filter((r) => r.isPublished === 1);
+      const entries = await db.select().from(schema.yearChartEntries);
+      const results = await db.select().from(schema.results);
+      const chartRows = nallaNeramChartByDate(entries, results);
       const currentYear = Number(dateInTimezone(s.timezone).slice(0, 4));
       const years = [
-        ...new Set([currentYear, ...published.map((r) => Number(r.entryDate.slice(0, 4)))]),
+        ...new Set([currentYear, ...[...chartRows.keys()].map((date) => Number(date.slice(0, 4)))]),
       ].sort((a, b) => b - a);
       const prefix = `${args.year}-${String(args.month).padStart(2, "0")}-`;
       return {
         year: args.year,
         month: args.month,
         years,
-        items: published.filter((r) => r.entryDate.startsWith(prefix)).map(toDailyChart),
+        items: [...chartRows.values()]
+          .filter((row) => row.entryDate.startsWith(prefix))
+          .sort((a, b) => a.entryDate.localeCompare(b.entryDate))
+          .map((row) => ({
+            id: row.id,
+            entryDate: row.entryDate,
+            slot1100: row.timings[0]?.number ?? null,
+            slot1310: row.timings[1]?.number ?? null,
+            slot1410: row.timings[2]?.number ?? null,
+            slot1710: row.timings[3]?.number ?? null,
+            slot1810: row.timings[4]?.number ?? null,
+            slot2010: row.timings[5]?.number ?? null,
+            isPublished: true,
+            isSample: row.isSample,
+            updatedAt: row.updatedAt,
+          })),
       };
     },
   }),

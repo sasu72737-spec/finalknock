@@ -42,16 +42,17 @@ function errMsg(e: unknown): string {
 }
 
 export function YearChartAdmin({
-  token, siteName, defaultDate, notify, onSaved,
+  token, siteName, defaultDate, notify, onSaved, chartOnly,
 }: {
   token: string;
   siteName: string;
   defaultDate: string;
   notify: (msg: string, tone: "ok" | "err") => void;
   onSaved: () => void;
+  chartOnly?: ChartKey;
 }) {
   const queryClient = useQueryClient();
-  const [chart, setChart] = useState<ChartKey>("kerala");
+  const [chart, setChart] = useState<ChartKey>(chartOnly ?? "kerala");
   const [year, setYear] = useState(Number(defaultDate.slice(0, 4)) || new Date().getFullYear());
   const [month, setMonth] = useState(Number(defaultDate.slice(5, 7)) || 1);
   /* Local edits keyed by ISO date; untouched dates read from the server,
@@ -208,36 +209,39 @@ export function YearChartAdmin({
 
   return (
     <div className="mt-4">
-      <h3 className="font-display text-2xl text-[var(--text)]">Year Charts &amp; Past Results</h3>
+      <h3 className="font-display text-2xl text-[var(--text)]">
+        {chartOnly === "nalla_neram" ? `${siteName} Daily Chart Results` : "Year Charts & Past Results"}
+      </h3>
       <p className="mt-1 max-w-3xl text-sm text-[var(--dim)]">
-        Control the Kerala Lottery and {siteName} numbers behind both the DATE × JAN–DEC year
-        charts in Result Chart &amp; Guides and the Past Results sections — editing a number here
-        updates both. Add, edit, delete, publish or hide the six-digit number for any date, or
-        bulk-edit a whole month below and save once. Numbers marked Dummy here are dummy data only and carry no label on the public site; editing one turns it into real data.
+        {chartOnly === "nalla_neram"
+          ? `These six-digit timing values are shared with the ${siteName} daily chart and Result Chart & Guides, so editing them here updates both charts. Add, edit, delete, publish or hide numbers by date, or bulk-edit a whole month below. Numbers marked Dummy here are dummy data only and carry no label on the public site.`
+          : `Control the Kerala Lottery and ${siteName} numbers behind both the DATE × JAN–DEC year charts in Result Chart & Guides and the Past Results sections — editing a number here updates both. Add, edit, delete, publish or hide the six-digit number for any date, or bulk-edit a whole month below and save once. Numbers marked Dummy here are dummy data only and carry no label on the public site; editing one turns it into real data.`}
       </p>
 
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Choose year chart">
-        {(
-          [
-            ["kerala", "Kerala Lottery Year Chart"],
-            ["nalla_neram", `${siteName} Year Chart`],
-          ] as Array<[ChartKey, string]>
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={chart === key}
-            onClick={() => setChart(key)}
-            className={`min-h-11 rounded-full px-4 py-2 text-sm font-bold ${
-              chart === key
-                ? "brand-gradient text-[var(--on-accent)]"
-                : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {!chartOnly && (
+        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Choose year chart">
+          {(
+            [
+              ["kerala", "Kerala Lottery Year Chart"],
+              ["nalla_neram", `${siteName} Year Chart`],
+            ] as Array<[ChartKey, string]>
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={chart === key}
+              onClick={() => setChart(key)}
+              className={`min-h-11 rounded-full px-4 py-2 text-sm font-bold ${
+                chart === key
+                  ? "brand-gradient text-[var(--on-accent)]"
+                  : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <div>

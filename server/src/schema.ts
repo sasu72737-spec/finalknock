@@ -111,10 +111,9 @@ export const guessingNumbers = mysqlTable(
   (table) => [uniqueIndex("guessing_numbers_portal_date_idx").on(table.portal, table.guessDate)],
 );
 
-/* Daily chart: one row per date, six admin-entered 3-digit numbers for the
-   only Nalla Neram result timings — 11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM, 8:10 PM. Stored as
-   text so leading zeros (007, 048) are preserved. Never seeded; a null slot
-   means that timing has not been published for the date. */
+/* Retired standalone daily-chart storage. The public daily chart now reads
+   the six-digit Nalla Neram result-chart values from year_chart_entries and
+   published results; this table remains only for existing database rows. */
 export const dailyChartEntries = mysqlTable("daily_chart_entries", {
   id: int("id").primaryKey().autoincrement(),
   entryDate: varchar("entry_date", { length: 10 }).notNull().unique(),

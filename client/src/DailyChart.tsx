@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 
 /* Daily Nalla Neram Lottery Chart — exactly six result timings:
-   11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM, 8:10 PM. Numbers are 3-digit strings entered and
-   published by the admin only (leading zeros preserved, e.g. 007, 048).
+   11:00 AM, 1:10 PM, 2:10 PM, 5:10 PM, 6:10 PM, 8:10 PM. Numbers are
+   six-digit values shared with the Nalla Neram result chart.
    An unpublished timing shows *** and a future date stays blank. Dummy
    data (isSample) carries no label on the public site, per the owner's
    request; it is marked Dummy in Admin only and can be hidden or
@@ -373,7 +373,7 @@ export function DailyChartSection({
         {title ?? `Daily ${siteName} Lottery Chart`}
       </Heading>
       <p className="mt-2 text-[15px] leading-relaxed text-[var(--text)]">
-        Every day&apos;s published 3-digit numbers at the six {siteName} result timings —{" "}
+        Every day&apos;s published six-digit numbers at the six {siteName} result timings —{" "}
         <strong>11:00 AM</strong>, <strong>1:10 PM</strong>, <strong>2:10 PM</strong>, <strong>5:10 PM</strong>, <strong>6:10 PM</strong> and <strong>8:10 PM</strong>.
         Pick a month and year, step to the previous or next month, or search by date to view
         earlier daily charts.
@@ -569,7 +569,7 @@ export function DailyChartSection({
       </div>
       <p className="mt-2.5 text-center text-sm text-[var(--dim)]">
         {siteName} daily chart — Date · 11:00 AM · 1:10 PM · 2:10 PM · 5:10 PM · 6:10 PM · 8:10 PM. Leading zeros are kept
-        (for example 007, 048, 009). Always verify winning numbers through official publications.
+        (for example 000007, 000048, 000009). Always verify winning numbers through official publications.
       </p>
 
       {printOpen && (

@@ -19,7 +19,7 @@ Changed:
 
 Not changed:
 - Design, theme, logo, navbar, homepage order, admin screens.
-- Six results per day (client update, 29 Dec 2026). Daily chart AND yearly chart both hold all six timing results per date (30 Dec 2026); Kerala yearly chart stays one number per date. Result timings: only **11:00 AM / 1:10 PM / 2:10 PM / 5:10 PM / 6:10 PM / 8:10 PM** site-wide.
+- Six results per day (client update, 29 Dec 2026). The Nalla Neram daily chart displays the same six-digit timing values as the Nalla Neram result chart; it reads from the shared result-chart data. Kerala yearly chart stays one number per date. Result timings: only **11:00 AM / 1:10 PM / 2:10 PM / 5:10 PM / 6:10 PM / 8:10 PM** site-wide.
 - Dummy numbers still auto-load **once** on a fresh database, carry
   **no public label**, are marked "Dummy" in Admin only, and can be
   hidden/deleted in Admin → Dashboard. They never re-seed after deletion.
