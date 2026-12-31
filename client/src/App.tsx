@@ -785,7 +785,9 @@ function ConfirmModal({
 
 const inputCls =
   "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[var(--text)] outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]";
-const labelCls = "mb-1.5 block text-sm font-semibold text-[var(--text)]";
+const adminInputCls =
+  "admin-login-input w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-lg text-[var(--text)] outline-none placeholder:text-[var(--dim)]/70 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]";
+const labelCls = "mb-1.5 block text-base font-bold text-[var(--text)]";
 const primaryBtn =
   "brand-gradient rounded-lg px-5 py-2.5 font-bold disabled:opacity-60";
 const ghostBtn =
@@ -798,7 +800,7 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
     <div>
       <span className={labelCls}>{label}</span>
       {children}
-      {hint && <p className="mt-1 text-xs text-[var(--dim)]">{hint}</p>}
+      {hint && <p className="mt-1 text-sm text-[var(--accent)]">{hint}</p>}
     </div>
   );
 }
@@ -2688,10 +2690,10 @@ function AdminLogin({ onLogin }: { onLogin: (token: string, admin: Admin) => voi
   };
 
   return (
-    <section className="mx-auto max-w-md px-4 py-14" aria-label="Admin login">
-      <div className="arch-pattern rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-6 py-10">
-        <div className="flex justify-center"><SiteLogo className="w-60 max-w-full" /></div>
-        <h2 className="font-display mt-4 text-center text-3xl text-[var(--text)]">
+    <section className="admin-login-page mx-auto max-w-[600px] px-7 pb-10 pt-4" aria-label="Admin login">
+      <div>
+        <div className="flex justify-center"><SiteLogo className="w-64 max-w-full" /></div>
+        <h2 className="font-display mt-3 text-center text-4xl leading-tight text-[var(--text)]">
           {setupStatus.data?.needsSetup
             ? "First-Time Admin Setup"
             : loginStep === "otp"
@@ -2700,7 +2702,7 @@ function AdminLogin({ onLogin }: { onLogin: (token: string, admin: Admin) => voi
                 ? "Admin Login"
                 : "Reset Password"}
         </h2>
-        <p className="mt-1 text-center text-sm text-[var(--dim)]">
+        <p className="mt-2 text-center text-lg text-[var(--accent)]">
           {setupStatus.data?.needsSetup
             ? setupStatus.data.canSetup
               ? "Create the administrator account for this website. You will use these credentials to publish results — keep them safe and share them only with the authorised admin."
@@ -2821,13 +2823,13 @@ function AdminLogin({ onLogin }: { onLogin: (token: string, admin: Admin) => voi
           </form>
         )}
         {!setupStatus.data?.needsSetup && loginStep === "credentials" && (
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} className="mt-6 space-y-5">
           <Field label="Username or email">
             <input
               {...FIELDS.login.identifier}
               aria-label="Username or email"
               autoComplete="username"
-              className={inputCls}
+              className={adminInputCls}
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="admin"
@@ -2840,7 +2842,7 @@ function AdminLogin({ onLogin }: { onLogin: (token: string, admin: Admin) => voi
                 type="email"
                 aria-label="Gmail address"
                 autoComplete="email"
-                className={inputCls}
+                className={adminInputCls}
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 placeholder="admin@gmail.com"
@@ -2853,7 +2855,7 @@ function AdminLogin({ onLogin }: { onLogin: (token: string, admin: Admin) => voi
                   aria-label="Password"
                   autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
-                  className={`${inputCls} pr-20`}
+                  className={`${adminInputCls} pr-20`}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Your password"
@@ -2862,7 +2864,7 @@ function AdminLogin({ onLogin }: { onLogin: (token: string, admin: Admin) => voi
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-2.5 py-1 text-sm font-semibold text-[var(--accent)]"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg px-2.5 py-1 text-base font-bold text-[var(--accent)]"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -2905,7 +2907,7 @@ function AdminLogin({ onLogin }: { onLogin: (token: string, admin: Admin) => voi
               </Field>
             </>
           )}
-          <button type="submit" disabled={login.isPending || forgot.isPending} className={`${primaryBtn} w-full`}>
+          <button type="submit" disabled={login.isPending || forgot.isPending} className="admin-login-button w-full rounded-lg bg-[var(--accent)] px-5 py-3.5 text-xl font-bold text-[var(--cream)] disabled:opacity-60">
             {login.isPending || forgot.isPending
               ? "Please wait…"
               : mode === "login"
@@ -2917,7 +2919,7 @@ function AdminLogin({ onLogin }: { onLogin: (token: string, admin: Admin) => voi
         {!setupStatus.data?.needsSetup && loginStep === "credentials" && (
         <button
           type="button"
-          className="mt-5 w-full text-center text-sm font-semibold text-[var(--accent)]"
+          className="mt-5 w-full text-center text-lg font-bold text-[var(--accent)]"
           onClick={() => {
             setMode(mode === "login" ? "forgot" : "login");
             setError("");
@@ -5619,7 +5621,7 @@ export function App() {
           path={`/${infoPage}/`}
         />
       )}
-      <PublicNav siteName={siteName} tagline={tagline} page={page} go={go} />
+      {page !== "admin" && <PublicNav siteName={siteName} tagline={tagline} page={page} go={go} />}
 
       <main>
         {page === "home" && (
@@ -5702,7 +5704,7 @@ export function App() {
           ))}
       </main>
 
-      <footer className="mx-auto max-w-[1120px] px-3 pb-safe sm:px-6 lg:px-8">
+      {page !== "admin" && <footer className="mx-auto max-w-[1120px] px-3 pb-safe sm:px-6 lg:px-8">
         <div className="mt-4 border-t-2 border-[color-mix(in_srgb,var(--gold)_65%,var(--border))] py-7 text-[15px] leading-relaxed text-[var(--dim)]">
           <a
             href="#/"
@@ -5785,7 +5787,7 @@ export function App() {
             revisions prevail. Please purchase tickets only through authorized agents.
           </p>
         </div>
-      </footer>
+      </footer>}
       <BackToTop />
     </div>
   );
