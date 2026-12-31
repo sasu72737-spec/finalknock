@@ -524,6 +524,7 @@ async function logActivity(ctx: Ctx, adminName: string, action: string, details:
 }
 
 const tokenField = z.string().min(10);
+const ADMIN_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 
 async function createSession(ctx: Ctx, adminId: number): Promise<string> {
@@ -531,7 +532,7 @@ async function createSession(ctx: Ctx, adminId: number): Promise<string> {
   const token = randomHex(32);
   await db.insert(schema.sessions).values({
     adminId, tokenHash: await sha256Hex(token),
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    expiresAt: new Date(Date.now() + ADMIN_SESSION_TTL_MS),
   });
   return token;
 }
@@ -850,7 +851,7 @@ export const Actions = {
       await db.insert(schema.sessions).values({
         adminId: admin.id,
         tokenHash: await sha256Hex(token),
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        expiresAt: new Date(Date.now() + ADMIN_SESSION_TTL_MS),
       });
       await logActivity(ctx, admin.displayName, "setup", `Initial admin account "${admin.username}" created by the site owner.`);
       return {
