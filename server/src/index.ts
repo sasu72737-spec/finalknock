@@ -151,6 +151,21 @@ async function ensureTables(): Promise<void> {
 }
 
 
+/** Add the sample-data bookkeeping flags to older settings tables. */
+async function migrateSettingsSampleFlags(): Promise<void> {
+  const [cols] = await pool.query(
+    "SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'settings'",
+  ) as unknown as [Array<{ name: string }>];
+  const have = new Set(cols.map((c) => c.name));
+  for (const col of ["sample_data_seeded", "kerala_sample_seeded", "year_chart_sample_seeded"]) {
+    if (!have.has(col)) {
+      await pool.query(`ALTER TABLE settings ADD COLUMN ${col} TINYINT NOT NULL DEFAULT 0`);
+      console.log(`[db] added missing settings column ${col}`);
+    }
+  }
+}
+
+
 /** Upgrade an existing three-timing database (11:05/14:05/18:05) to the
  *  six client timings (11:00/13:10/14:10/17:10/18:10/20:10).
  *  Idempotent: on a fresh six-timing database every step is a no-op.
@@ -366,6 +381,7 @@ const port = Number(process.env.PORT ?? 3001);
 // all interfaces unless HOST is set. Locally, HOST=127.0.0.1 restricts it.
 const host = process.env.HOST ?? "0.0.0.0";
 await ensureTables();
+await migrateSettingsSampleFlags();
 await migrateSixTimings();
 await migrateYearChartSixTimings();
 // One-time dummy-data seed (no-op once settings.sampleDataSeeded is set,
